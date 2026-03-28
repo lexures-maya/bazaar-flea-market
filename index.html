@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAZAAR — フリマ</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface2: #1e1e1e;
+      --border: #2a2a2a;
+      --accent: #00e5ff;
+      --accent2: #7c3aed;
+      --text: #f0f0f0;
+      --text2: #888;
+      --text3: #555;
+      --sold: #ff4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      background: rgba(10,10,10,0.9);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+    .search-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0 14px;
+      gap: 10px;
+      transition: border-color 0.2s;
+    }
+    .search-bar:focus-within { border-color: var(--accent); }
+    .search-bar input {
+      flex: 1;
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      height: 40px;
+    }
+    .search-bar input::placeholder { color: var(--text3); }
+    .search-bar span { color: var(--text3); font-size: 16px; }
+    .btn-sell {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      padding: 0 18px;
+      height: 38px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-sell:hover { opacity: 0.85; }
+
+    /* ===== HERO BANNER ===== */
+    .hero {
+      background: linear-gradient(135deg, #0a0a0a 0%, #0f1a2e 50%, #0a0a0a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 32px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 50% 50%, rgba(0,229,255,0.07) 0%, transparent 70%);
+    }
+    .hero h2 {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .hero p {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .hero p span { color: var(--accent); }
+
+    /* ===== CATEGORIES ===== */
+    .categories {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+    }
+    .categories::-webkit-scrollbar { display: none; }
+    .category-btn {
+      padding: 14px 18px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: none;
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .category-btn:hover { color: var(--text); }
+    .category-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ===== MAIN GRID ===== */
+    main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    /* ===== ITEM CARD ===== */
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+      position: relative;
+    }
+    .item-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+    .item-img {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      position: relative;
+    }
+    .item-card.sold .item-img::after {
+      content: 'SOLD OUT';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--sold);
+      border: 2px solid var(--sold);
+      margin: 16px;
+      border-radius: 4px;
+    }
+    /* CSS can't use display:flex in ::after for centering, use overlay div instead */
+    .sold-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      color: var(--sold);
+    }
+    .item-card.sold .sold-overlay { display: flex; }
+    .item-info { padding: 12px; }
+    .item-name {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--text2);
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      margin-bottom: 8px;
+    }
+    .item-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+    .item-price .yen { font-size: 12px; font-weight: 600; color: var(--text3); margin-right: 1px; }
+    .item-meta {
+      font-size: 11px;
+      color: var(--text3);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .item-meta .dot { width: 3px; height: 3px; background: var(--text3); border-radius: 50%; }
+
+    /* ===== DETAIL MODAL ===== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 200;
+      justify-content: flex-end;
+      align-items: stretch;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      overflow-y: auto;
+      animation: slideLeft 0.3s cubic-bezier(0.16,1,0.3,1);
+      border-left: 1px solid var(--border);
+    }
+    @keyframes slideLeft { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .modal-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 120px;
+      position: relative;
+    }
+    .modal-img-inner { font-size: 100px; }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 36px;
+      height: 36px;
+      background: rgba(0,0,0,0.6);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-body { padding: 24px; }
+    .modal-category {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .modal-name {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 20px;
+    }
+    .modal-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-price-val {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+    .modal-price-label { font-size: 13px; color: var(--text3); }
+    .modal-desc {
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--text2);
+      margin-bottom: 24px;
+    }
+    .modal-seller {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: var(--surface2);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .seller-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #000;
+      flex-shrink: 0;
+    }
+    .seller-label { font-size: 11px; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+    .seller-name { font-size: 15px; font-weight: 700; }
+    .seller-rating { font-size: 12px; color: var(--text3); margin-top: 1px; }
+    .btn-purchase {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      padding: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      font-family: inherit;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-purchase:hover { opacity: 0.85; }
+    .btn-purchase:disabled {
+      background: var(--surface2);
+      color: var(--text3);
+      border: 1px solid var(--border);
+      cursor: not-allowed;
+      letter-spacing: 2px;
+    }
+
+    /* ===== SELL MODAL ===== */
+    .sell-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 300;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .sell-overlay.open { display: flex; }
+    .sell-modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      animation: fadeScale 0.2s ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes fadeScale { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+    .sell-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sell-header h2 {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .sell-header button {
+      background: none;
+      border: none;
+      color: var(--text3);
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .sell-header button:hover { color: var(--text); }
+    .sell-body { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--accent); }
+    .form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-select option { background: var(--surface2); }
+    .emoji-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+    .emoji-opt {
+      font-size: 26px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: var(--surface2);
+      transition: all 0.15s;
+    }
+    .emoji-opt:hover { border-color: var(--text3); }
+    .emoji-opt.selected { border-color: var(--accent); background: rgba(0,229,255,0.08); }
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      padding: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      font-family: inherit;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-submit:hover { opacity: 0.85; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+      z-index: 999;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast .accent { color: var(--accent); }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== EMPTY ===== */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text3);
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+    .empty-state p { font-size: 14px; letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BAZAAR</div>
+  <div class="search-bar">
+    <span>⌕</span>
+    <input type="text" id="searchInput" placeholder="商品を検索..." oninput="filterItems()">
+  </div>
+  <button class="btn-sell" onclick="openSellModal()">+ 出品</button>
+</header>
+
+<div class="hero">
+  <h2>Marketplace</h2>
+  <p>こだわりの逸品を、<span>売り買い</span>しよう</p>
+</div>
+
+<div class="categories">
+  <button class="category-btn active" onclick="selectCategory('すべて', this)">ALL</button>
+  <button class="category-btn" onclick="selectCategory('ファッション', this)">FASHION</button>
+  <button class="category-btn" onclick="selectCategory('家電', this)">TECH</button>
+  <button class="category-btn" onclick="selectCategory('本・漫画', this)">BOOKS</button>
+  <button class="category-btn" onclick="selectCategory('スポーツ', this)">SPORTS</button>
+  <button class="category-btn" onclick="selectCategory('おもちゃ', this)">TOYS</button>
+  <button class="category-btn" onclick="selectCategory('インテリア', this)">INTERIOR</button>
+</div>
+
+<main>
+  <div class="section-title" id="sectionTitle">すべての商品</div>
+  <div class="grid" id="itemGrid"></div>
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="icon">◌</div>
+    <p>商品が見つかりませんでした</p>
+  </div>
+</main>
+
+<!-- 商品詳細 -->
+<div class="modal-overlay" id="detailModal" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-img">
+      <div class="modal-img-inner" id="modalEmoji"></div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-category" id="modalCategory"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-price-row">
+        <div class="modal-price-val" id="modalPrice"></div>
+        <div class="modal-price-label">税込・送料込</div>
+      </div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-seller">
+        <div class="seller-avatar" id="sellerAvatar"></div>
+        <div>
+          <div class="seller-label">Seller</div>
+          <div class="seller-name" id="sellerName"></div>
+          <div class="seller-rating" id="sellerRating"></div>
+        </div>
+      </div>
+      <button class="btn-purchase" id="purchaseBtn" onclick="purchaseItem()">PURCHASE</button>
+    </div>
+  </div>
+</div>
+
+<!-- 出品モーダル -->
+<div class="sell-overlay" id="sellOverlay" onclick="handleSellOverlayClick(event)">
+  <div class="sell-modal">
+    <div class="sell-header">
+      <h2>List Item</h2>
+      <button onclick="closeSellModal()">✕</button>
+    </div>
+    <div class="sell-body">
+      <div>
+        <label class="form-label">画像（絵文字）</label>
+        <div class="emoji-grid" id="emojiGrid">
+          <div class="emoji-opt selected" onclick="selectEmoji(this)">🧥</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">👟</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">📱</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">💻</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">📚</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">🎮</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">🧸</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">⚽</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">🪑</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">🎒</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">🎸</div>
+          <div class="emoji-opt" onclick="selectEmoji(this)">🕶️</div>
+        </div>
+      </div>
+      <div>
+        <label class="form-label">商品名 *</label>
+        <input class="form-input" type="text" id="sellName" placeholder="例: NIKE Air Max 27cm">
+      </div>
+      <div>
+        <label class="form-label">カテゴリ *</label>
+        <select class="form-select" id="sellCategory">
+          <option value="ファッション">FASHION</option>
+          <option value="家電">TECH</option>
+          <option value="本・漫画">BOOKS</option>
+          <option value="スポーツ">SPORTS</option>
+          <option value="おもちゃ">TOYS</option>
+          <option value="インテリア">INTERIOR</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">商品の説明</label>
+        <textarea class="form-textarea" id="sellDesc" placeholder="状態・サイズ・使用期間など"></textarea>
+      </div>
+      <div>
+        <label class="form-label">価格（円）*</label>
+        <input class="form-input" type="number" id="sellPrice" placeholder="例: 5000" min="300">
+      </div>
+      <button class="btn-submit" onclick="submitSell()">LIST NOW</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let items = [
+    { id:1,  name:'ユニクロ フリースジャケット Mサイズ ネイビー', price:2800,  emoji:'🧥', category:'ファッション', seller:'Taro',   rating:'★★★★☆  47 reviews', desc:'2年着用しましたが目立つ傷や汚れはありません。クリーニング済みです。サイズはMですがやや大きめです。', sold:false },
+    { id:2,  name:'iPhone 13 Pro 256GB シエラブルー SIMフリー', price:65000, emoji:'📱', category:'家電',       seller:'Hanako', rating:'★★★★★  102 reviews', desc:'SIMフリー版です。画面に小さなキズあり。バッテリー残量87%。付属品はケーブルのみ。', sold:false },
+    { id:3,  name:'鬼滅の刃 全23巻セット 帯あり', price:4500,  emoji:'📚', category:'本・漫画',  seller:'Kenji',  rating:'★★★★☆  28 reviews', desc:'全巻揃っています。帯あり。一部日焼けあり。まとめてお譲りします。', sold:false },
+    { id:4,  name:'NIKE Air Max 27cm ブラック', price:7800,  emoji:'👟', category:'ファッション', seller:'Misaki', rating:'★★★★★  63 reviews', desc:'3回ほど着用。ほぼ新品に近い状態です。箱付きです。', sold:true },
+    { id:5,  name:'PlayStation 5 ディスクエディション', price:55000, emoji:'🎮', category:'家電',       seller:'Ryota',  rating:'★★★★☆  19 reviews', desc:'動作確認済み。コントローラー1つ付き。ソフトは含まれません。箱・説明書あり。', sold:false },
+    { id:6,  name:'くまのプーさん ぬいぐるみ 大きめ 40cm', price:1200,  emoji:'🧸', category:'おもちゃ',    seller:'Aiko',   rating:'★★★★★  88 reviews', desc:'ディズニーストアで購入。高さ約40cm。きれいな状態です。', sold:false },
+    { id:7,  name:'IKEA ワーキングチェア ブラック', price:3500,  emoji:'🪑', category:'インテリア',  seller:'Norio',  rating:'★★★☆☆  12 reviews', desc:'2年使用。座面クッション少しへたりあり。引き取り限定（東京都内）。', sold:false },
+    { id:8,  name:'adidas スタンスミス 26cm ホワイト', price:4200,  emoji:'👟', category:'ファッション', seller:'Sakura', rating:'★★★★★  55 reviews', desc:'購入後2回着用のほぼ未使用品。汚れなし。元箱あり。', sold:false },
+    { id:9,  name:'サッカーボール 5号球 公式試合球', price:3800,  emoji:'⚽', category:'スポーツ',    seller:'Takashi',rating:'★★★★☆  31 reviews', desc:'ほとんど使用していません。空気入れ付き。', sold:false },
+    { id:10, name:'MacBook Air M2 13インチ 極美品', price:120000,emoji:'💻', category:'家電',       seller:'Yukiko', rating:'★★★★★  76 reviews', desc:'購入から8ヶ月。傷なし極美品。充電器付き。バッテリー消耗5%。AppleCare加入済み。', sold:false },
+    { id:11, name:'バックパック 20L 防水 カーキ', price:2200,  emoji:'🎒', category:'ファッション', seller:'Kota',   rating:'★★★★☆  40 reviews', desc:'アウトドア用。撥水加工あり。内側きれいです。', sold:false },
+    { id:12, name:'アコースティックギター 初心者セット', price:8500,  emoji:'🎸', category:'インテリア',  seller:'Momo',   rating:'★★★★☆  22 reviews', desc:'チューナー・ピック・ストラップ付き。少し弾いて使わなくなりました。', sold:false },
+  ];
+
+  let currentCategory = 'すべて';
+  let currentItemId = null;
+  let selectedEmoji = '🧥';
+
+  function renderItems() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const grid = document.getElementById('itemGrid');
+    const empty = document.getElementById('emptyState');
+
+    const filtered = items.filter(item => {
+      const matchCat = currentCategory === 'すべて' || item.category === currentCategory;
+      const matchQ = !query || item.name.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query);
+      return matchCat && matchQ;
+    });
+
+    const title = document.getElementById('sectionTitle');
+    title.textContent = `${filtered.length} 件の商品`;
+
+    if (!filtered.length) { grid.innerHTML = ''; empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+
+    grid.innerHTML = filtered.map(item => `
+      <div class="item-card ${item.sold ? 'sold' : ''}" onclick="openDetail(${item.id})">
+        <div class="item-img">
+          ${item.emoji}
+          <div class="sold-overlay">SOLD OUT</div>
+        </div>
+        <div class="item-info">
+          <div class="item-name">${item.name}</div>
+          <div class="item-price"><span class="yen">¥</span>${item.price.toLocaleString()}</div>
+          <div class="item-meta">${item.category}<span class="dot"></span>${item.seller}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterItems() { renderItems(); }
+
+  function selectCategory(cat, btn) {
+    currentCategory = cat;
+    document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderItems();
+  }
+
+  function openDetail(id) {
+    const item = items.find(i => i.id === id);
+    if (!item) return;
+    currentItemId = id;
+    document.getElementById('modalEmoji').textContent = item.emoji;
+    document.getElementById('modalCategory').textContent = item.category;
+    document.getElementById('modalName').textContent = item.name;
+    document.getElementById('modalPrice').textContent = `¥${item.price.toLocaleString()}`;
+    document.getElementById('modalDesc').textContent = item.desc;
+    document.getElementById('sellerAvatar').textContent = item.seller[0];
+    document.getElementById('sellerName').textContent = item.seller;
+    document.getElementById('sellerRating').textContent = item.rating;
+    const btn = document.getElementById('purchaseBtn');
+    btn.textContent = item.sold ? 'SOLD OUT' : 'PURCHASE';
+    btn.disabled = item.sold;
+    document.getElementById('detailModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('detailModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function handleOverlayClick(e) {
+    if (e.target === document.getElementById('detailModal')) closeModal();
+  }
+
+  function purchaseItem() {
+    const item = items.find(i => i.id === currentItemId);
+    if (!item || item.sold) return;
+    item.sold = true;
+    closeModal();
+    renderItems();
+    showToast(`<span class="accent">PURCHASED</span> — ${item.name}`);
+  }
+
+  function openSellModal() {
+    document.getElementById('sellOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeSellModal() {
+    document.getElementById('sellOverlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function handleSellOverlayClick(e) {
+    if (e.target === document.getElementById('sellOverlay')) closeSellModal();
+  }
+
+  function selectEmoji(el) {
+    document.querySelectorAll('.emoji-opt').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedEmoji = el.textContent;
+  }
+
+  function submitSell() {
+    const name  = document.getElementById('sellName').value.trim();
+    const price = parseInt(document.getElementById('sellPrice').value);
+    const cat   = document.getElementById('sellCategory').value;
+    const desc  = document.getElementById('sellDesc').value.trim();
+    if (!name)              { showToast('商品名を入力してください'); return; }
+    if (!price || price < 300) { showToast('300円以上の価格を入力してください'); return; }
+    items.unshift({ id: Date.now(), name, price, emoji: selectedEmoji, category: cat, seller: 'You', rating: '— New seller', desc: desc || '説明なし', sold: false });
+    document.getElementById('sellName').value = '';
+    document.getElementById('sellPrice').value = '';
+    document.getElementById('sellDesc').value = '';
+    closeSellModal();
+    currentCategory = 'すべて';
+    document.querySelectorAll('.category-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+    renderItems();
+    showToast(`<span class="accent">LISTED</span> — ${name}`);
+  }
+
+  function showToast(html) {
+    const t = document.getElementById('toast');
+    t.innerHTML = html;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  renderItems();
+</script>
+</body>
+</html>
